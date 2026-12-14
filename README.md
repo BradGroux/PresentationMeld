@@ -118,6 +118,10 @@ Give your agent [AGENTS.md](AGENTS.md) for the deck-building workflow and the [H
 
 To attach narration, add a hidden `data-presentation-notes` element inside each slide and mark the active slide as described in [Add a transcript to each slide](docs/AUTHORING-SLIDES.md#add-a-transcript-to-each-slide). Then use **View → Show Full Transcript** while testing.
 
+## Roadmap
+
+**Live slide annotation.** Draw over the active slide with a pen, highlighter, or arrows. Switch between drawing and normal slide interaction with a keyboard shortcut, and undo or clear marks mid-presentation. Marks should stay aligned with the slide as the window resizes and appear when a recorder captures only the slide window. Keep tool controls in the presenter window. [dm-annotate](https://github.com/BradGroux/dm-annotate) is the reference for the drawing tools and keyboard workflow.
+
 ## Troubleshooting and contributing
 
 - **An image or font is missing.** Open **File → Choose Asset Folder** and choose a common parent for the deck and its shared files. Check that the deck’s relative paths work offline.
