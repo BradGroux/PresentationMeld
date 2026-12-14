@@ -20,7 +20,7 @@ An optional toolbar can be as small as:
 Split your narration by slide. Put the text for each slide inside a hidden `data-presentation-notes` element within that slide. For a custom deck, mark each slide with `data-presentation-slide`, and set `aria-current="true"` on the active slide. When navigation changes, remove that value from the previous slide and set it on the new one.
 
 ```html
-<section data-presentation-slide aria-current="true">
+<section id="follow-instructions" data-presentation-slide aria-current="true">
   <h2>A model follows its instructions</h2>
   <aside data-presentation-notes hidden>
     <p>Start with an instruction that leaves room for interpretation. Ask the audience what they would add to make the expected result clearer.</p>
@@ -31,7 +31,7 @@ Split your narration by slide. Put the text for each slide inside a hidden `data
 
 Open the HTML file in PresentationMeld, check **Settings → Enable presenter window**, then use **View → Show Full Transcript** or **⌘⇧N**. The presenter window follows the active slide. Paragraphs and list items appear as separate blocks of plain text. Keep the transcript element hidden so it stays out of the slide window.
 
-The active-slide markers also help PresentationMeld keep annotations attached to each slide. Give marked slides stable, unique HTML IDs if their order can change. PresentationMeld uses the order as a fallback for recognized slides and the page URL for decks without active-slide markup.
+The active-slide markers also help PresentationMeld keep annotations attached to each slide. Give each slide a stable, unique HTML ID and preserve it when changing the deck’s order. PresentationMeld uses the order as a fallback for recognized slides and the page URL for decks without active-slide markup. Save marks separately with **Annotate → Save Annotations…**. To test restoration, use **Open Annotations…** with the same deck and check that ink is still attached to the intended slide.
 
 **View → Show Compact Cue** shows the first line in the same window. Write that line as a short prompt the presenter can read at a glance. Mark each slide with `data-presentation-slide` to show its position and the deck's slide count in both modes.
 

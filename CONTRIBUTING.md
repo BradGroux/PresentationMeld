@@ -16,7 +16,7 @@ PresentationMeld uses Swift, AppKit, and WebKit. The Swift package has one execu
 | In-window slide annotation, history, and PNG export | `Sources/PresentationMeld/AnnotationCanvas.swift`, `SlideAnnotations.swift`, and `AnnotationExport.swift` |
 | Floating annotation controls | `Sources/PresentationMeld/AnnotationToolbar.swift` |
 | Ordered HTML deck queue | `Sources/PresentationMeld/Playlist.swift` |
-| About window and profile links | `Sources/PresentationMeld/About.swift` |
+| About window, profile links, and Buy Me a Coffee | `Sources/PresentationMeld/About.swift` |
 | Bundled Getting Started deck | `examples/slide-deck.html` |
 | App icon and profile icons | `Resources/` |
 | Build, launch, package, and icon generation | `script/` |
@@ -48,15 +48,21 @@ For a window or settings change, also verify in a desktop session.
 2. Maximize and restore twice, starting in borderless mode and then in the framed window.
 3. Enter a custom size in Settings, apply it, then relaunch and check that it persists.
 4. Switch to another app and back. The presentation should remain on the same desktop and retain its slide.
-5. Open About and check that the app icon, calendar version, and six profile links appear with accessible names.
+5. Open About and check that it shows the app icon, calendar version, five profile icons, and a Buy Me a Coffee button. Check the controls’ accessible names and destinations.
 6. Open the presenter window for a deck with notes. Switch between the compact cue and full transcript, and check that both follow the slide and that Left and Right work with the presenter window focused. Verify the timer starts only on **Start** and keeps running when you switch modes. Close or disable the presenter window and check that the slides stay open.
 7. Add two decks, reorder them by dragging and with the arrow buttons, and switch between them with the playlist and transcript open. Verify that both windows keep their positions and that hidden controls stay hidden on the new deck. For a deck with slide positions in its URL, advance, switch away, and return to the same slide. Disable and re-enable the playlist to confirm the queue is retained.
 8. Move and resize all three windows, quit with the transcript and playlist showing, and relaunch. Compare positions, sizes, and View toggles. On a Mac with two displays, repeat with the slide and notes windows on different displays.
 
+## Audit documentation for roadmap milestones
+
+- Compare the milestone’s shipped behavior with the README, `AGENTS.md`, relevant guides, and the built-in Getting Started deck. Update affected settings, shortcuts, workflows, and examples.
+- Refresh screenshots and diagrams when the interface or workflow changes. For CLI milestones, run the documented commands and check their output and exit codes.
+- Verify changed instructions in the running app and check links. Complete the audit before marking the roadmap milestone done.
+
 ## Update the icon
 
-Edit `Resources/AppIcon.svg`. Install `librsvg` with Homebrew if needed, then run `./script/render_icon.sh` to regenerate the bundle icon and README preview together. Check readability at Dock and Finder sizes.
+Edit `Resources/AppIcon.svg`. Install `librsvg` with Homebrew if needed, then run `./script/render_icon.sh` to regenerate the bundle icon and PNG preview. Check readability at Dock and Finder sizes.
 
 ## Refresh the documentation screenshots
 
-Run `./script/capture_docs.sh` on a Mac with a desktop session. It uses a temporary copy of the app and the built-in Getting Started deck. It captures the slide viewport, an annotated slide, the horizontal and vertical annotation toolbars, both presenter modes, the playlist, and Settings. It also checks scaled swatches, toolbar padding, and the shared eraser and palette row. The temporary bundle has a separate identifier and leaves your regular app session and playlist alone. Inspect the PNGs under `docs/screenshots/` before committing them. When changing either presenter mode, also update `presenter-modes.gif` from the compact and expanded captures. Align the top edges and give the transcript enough time to read.
+Run `./script/capture_docs.sh` on a Mac with a desktop session. It uses a temporary copy of the app and the built-in Getting Started deck. It captures the opening slide, the annotation exercise, an annotated slide, both annotation toolbar layouts, both presenter modes, the playlist, and Settings. It also checks scaled swatches, toolbar padding, and the shared eraser and palette row. The temporary bundle has a separate identifier and leaves your regular app session and playlist alone. Inspect the PNGs under `docs/screenshots/` before committing them. When changing either presenter mode, also update `presenter-modes.gif` from the compact and expanded captures. Align the top edges and give the transcript enough time to read.

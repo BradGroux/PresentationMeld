@@ -1,7 +1,5 @@
 # PresentationMeld
 
-![PresentationMeld app icon](Resources/AppIcon.png)
-
 **A borderless macOS presenter for HTML slide decks built by AI agents.** PresentationMeld opens local HTML, CSS, and JavaScript with WebKit. Keep slides in a clean recording window and move the presenter window and playlist wherever you work.
 
 ![The first slide of the built-in Getting Started deck in the borderless presentation window](docs/screenshots/getting-started.png)
@@ -36,6 +34,8 @@ The [release guide](docs/RELEASING.md) covers local tap development, signing, an
 3. Press **⌘,** to set the intended slide resolution. Choose a matching aspect ratio for the deck. Drag an edge or corner to resize the window, or press **⌘⇧M** to fit it to the desktop.
 4. Open **View → Show Full Transcript** or **Show Compact Cue** if the deck has narration. Use **View → Show Playlist** to add and arrange several decks. Assign their opening displays in **Settings**.
 5. For recording, turn on **Hide presentation controls** and select the slide window in your recorder. Use the recorder to set the video’s output size and frame rate. See the [recording walkthrough](docs/WORKFLOWS.md#record-a-deck).
+
+The final three slides let you practice with the annotation toolbar, reopen a session and restore saved ink, and rehearse a two-display recording. Press **End** to jump to the rehearsal.
 
 ## The three windows
 
@@ -78,6 +78,10 @@ The toolbar follows [dm-annotate](https://github.com/BradGroux/dm-annotate) with
 
 See the [two-column vertical toolbar](docs/screenshots/annotation-toolbar-vertical.png).
 
+The **Annotate a slide** exercise in Getting Started highlights Ellipse, Text, and Select and gives you room to try each tool.
+
+![The annotation exercise with an illustrated toolbar, instructions, and a practice area](docs/screenshots/getting-started-annotate.png)
+
 Click a finished mark to select it, then drag it to move it or press **Delete** to remove it. Use **Select** to grab and drag a mark in one motion. Drag a shape or text box's handle to resize it. With the **Text** tool, click on the slide and type in place. **Return** commits the text, **⇧Return** starts a new line, and **Escape** cancels editing. Double-click placed text to edit it again.
 
 The **Annotate** menu offers undo, redo, clear, hide, and whiteboard or blackboard backgrounds. The laser pointer disappears when you release the mouse.
@@ -107,7 +111,9 @@ Open **PresentationMeld → Settings** or press **⌘,**. Use the switches to tu
 | Enable presentation playlist | Make the queue and its commands available. The queue stays saved when disabled. |
 | Opening display | Choose a monitor for the slides, presenter, and playlist. Dragging a window overrides where it opens next time. |
 
-The app remembers your settings, deck order, window positions and sizes, the presenter mode, and whether the presenter and playlist were open when you quit. When a saved display is unavailable, the app places the window on an available display. Use **View** or close an auxiliary window individually to keep it hidden on the next launch.
+The app remembers your settings, deck order, window placement, presenter mode, and which auxiliary windows were open. It also remembers the annotation toolbar's layout, size, position, and swatches. When a saved display is unavailable, the app places the window on an available display. Close an auxiliary window individually to keep it hidden on the next launch.
+
+Annotation marks belong to the open deck. Use **Annotate → Save Annotations…** before switching decks or quitting. After reopening the same deck, use **Annotate → Open Annotations…** to restore the marks. See [Reopen a session](docs/WORKFLOWS.md#reopen-a-session).
 
 ![Settings showing layout resolution, feature toggles, and opening-display selectors](docs/screenshots/settings.png)
 
@@ -138,6 +144,43 @@ Give your agent [AGENTS.md](AGENTS.md) for the deck-building workflow and the [H
 
 To attach narration, add a hidden `data-presentation-notes` element inside each slide and mark the active slide as described in [Add a transcript to each slide](docs/AUTHORING-SLIDES.md#add-a-transcript-to-each-slide). Then use **View → Show Full Transcript** while testing.
 
+## Roadmap
+
+Each milestone includes a documentation audit. Before marking it complete, check the README, `AGENTS.md`, relevant guides, and the built-in Getting Started deck against the behavior that shipped. Update affected examples, screenshots, and diagrams, and verify changed instructions in the app. See [the contributor checklist](CONTRIBUTING.md#audit-documentation-for-roadmap-milestones).
+
+### Mac App Store launch · January 1, 2027
+
+Run a TestFlight beta, resolve release blockers, and target availability as a free macOS app by January 1, subject to App Review. [Mac App Store release plan](docs/APP-STORE.md)
+
+### Annotation and window reliability
+
+- **Priority · Mixed-display scaling.** Move a marked-up slide between Retina and non-Retina displays, then resize it and export it as a PNG. Verify that ink stays aligned with the slide in both the window and the exported image.
+- **Protect unsaved annotations.** Offer **Save**, **Discard**, or **Cancel** before switching decks or quitting with unsaved ink.
+- **Annotation toolbar layout.** Fix icons drifting toward the top of their buttons during resizing. Check that icons stay centered and that swatches and menus stay visible and clickable, down to the minimum size in both orientations and at every preset.
+- **Toolbar recovery after display disconnects.** When the display holding the toolbar disconnects, move it onto an available display and preserve its layout and size.
+- **Annotation recording behavior.** Test slide-window captures while typing, selecting, and resizing marks. Verify that the floating toolbar stays out of the recording and decide whether selection handles and the text caret should appear.
+
+### Accessibility, appearance, and presentation controls
+
+- **Keyboard and VoiceOver.** Verify that users can switch annotation tools and colors, exit inline text editing, and return focus to the slide using only the keyboard. Check that VoiceOver announces control names and the selected tool and color.
+- **App appearance.** Add **System**, **Light**, and **Dark** settings for PresentationMeld’s controls and auxiliary windows. System updates when the macOS appearance changes. Light and Dark give users a fixed appearance.
+- **Programmable shortcuts and Stream Deck.** Let users assign shortcuts to start or stop drawing, select individual annotation tools, choose any of the four saved color slots, undo or redo, and show or hide ink. Flag conflicting bindings and keep shortcuts out of the way while typing on a slide. Test a physical Stream Deck with the app focused and evaluate optional global bindings for use while the recorder has focus.
+  - **Direct actions for macros.** Offer separate Start Drawing, Stop Drawing, Show Ink, and Hide Ink actions alongside toggles. Repeating a direct action keeps the requested state.
+  - **Presentation controls.** Support previous and next slide, previous and next playlist deck, and Return Focus to Slides. Include these actions when testing optional global bindings with the recorder focused.
+  - **Live button feedback.** After testing shortcuts on physical hardware, evaluate a dedicated Stream Deck integration that shows the selected tool, selected color, and ink visibility.
+
+### CLI for agents and CI
+
+- **Open and verify decks.** Ship a Homebrew-installable `presentationmeld` command. Use `open` to launch a deck at a specified resolution with an optional asset folder, and `verify` to check loading, keyboard navigation, hidden controls, and layout with JSON output and meaningful exit codes.
+- **Automate recording.** Add `record` for silent, slide-window-only MP4 capture. The agent specifies resolution, frame rate, and output path. Return the recording path, duration, and errors as JSON.
+  - **Deck-authored recording timing.** Give slides and reveals stable IDs in a machine-readable recording plan that links the transcript, hold durations, and annotation cues. Authors can set a hold for the initial slide view, each reveal, and the final step. Use an explicit recording default for missing durations, or report the slide and step that need timing. Keep keyboard navigation manual during live presentations.
+  - **First version · Deck readiness.** Start each hold when the deck signals that the current view, including its assets and animations, is ready. Report the slide and reveal ID if readiness times out.
+  - **First version · Scripted annotation cues.** Schedule arrows, highlights, text callouts, and clearing marks alongside transcript timing. Anchor marks to named deck elements where possible, with normalized slide coordinates for freehand marks. Specify when each mark appears and when it clears.
+  - **First version · Recording preflight.** Report unknown slide and reveal IDs, missing annotation targets, cues outside their step’s hold, and narration timing that runs past a transition. Return structured JSON with the IDs and timing details agents need to correct the plan.
+- **Recording review artifacts.** Write a timestamped log of slide transitions, reveals, and annotation cues alongside the MP4. Offer an optional contact sheet for checking skipped reveals, clipped callouts, and unexpected pauses.
+- **Partial retakes.** Record an individual slide, a section, or a range by stable ID so agents can review a revised segment independently.
+- **Narration tracks.** Let the agent supply an audio track for the recording.
+
 ## Troubleshooting and contributing
 
 - **An image or font is missing.** Open **File → Choose Asset Folder** and choose a common parent for the deck and its shared files. Check that the deck’s relative paths work offline.
@@ -145,4 +188,6 @@ To attach narration, add a hidden `data-presentation-notes` element inside each 
 - **A window is on the wrong display.** Use **Settings → Opening display** to move it, or drag it to the intended display. For the slides in borderless mode, hold **⌥** while dragging.
 - **The recording has extra controls or windows.** Check the deck’s control markers and select the slide window as the capture source. Make a short test clip at the intended output size.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture, checks, and screenshot updates, and the [Mac App Store plan](docs/APP-STORE.md) for the January 2027 target. PresentationMeld uses the [MIT License](LICENSE). See the [asset credits](docs/ASSETS.md) for icons and profile marks.
+**PresentationMeld → About PresentationMeld** shows the version and links to X, GitHub, YouTube, LinkedIn, Digital Meld, and Buy Me a Coffee.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture, checks, and screenshot updates. PresentationMeld uses the [MIT License](LICENSE). See the [asset credits](docs/ASSETS.md) for icons and profile marks.

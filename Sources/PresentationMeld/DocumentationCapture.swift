@@ -265,15 +265,16 @@ import WebKit
         guard session.annotationPalette == saved else { throw CaptureError.annotationCheck("save and restore the palette") }
     }
 
-    static func captureSlide(_ browser: WKWebView, in folder: URL) async throws {
+    static func captureSlide(_ browser: WKWebView, named name: String = "getting-started", width: CGFloat = 600,
+                             in folder: URL) async throws {
         let configuration = WKSnapshotConfiguration()
-        configuration.snapshotWidth = 600
+        configuration.snapshotWidth = NSNumber(value: Double(width))
         let image = try await browser.takeSnapshot(configuration: configuration)
         guard let tiff = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: tiff) else {
-            throw CaptureError.missingImage("slide")
+            throw CaptureError.missingImage(name)
         }
-        try write(bitmap, named: "getting-started", in: folder)
+        try write(bitmap, named: name, in: folder)
     }
 
     static func captureWindow(_ window: NSWindow?, named name: String, in folder: URL) throws {

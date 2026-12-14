@@ -47,6 +47,26 @@
   .carry { display: grid; gap: calc(.8 * var(--u)); padding: calc(1.6 * var(--u)); inset: 18% 6%; align-content: center; }
   .carry span { display: flex; justify-content: space-between; border-bottom: 1px solid #415476; color: var(--ink); font-size: calc(1.25 * var(--u)); padding-bottom: .5em; }
   .carry b { color: var(--mint); font-weight: 650; }
+  .practice-steps { display: grid; gap: .44em; margin: calc(1.4 * var(--u)) 0 0; padding-left: 1.35em; color: var(--muted); font-size: calc(1.65 * var(--u)); line-height: 1.4; }
+  .practice-steps strong { color: var(--ink); }
+  .diagram .practice { inset: 5% 0; display: grid; grid-template-rows: auto 1fr 1fr; gap: calc(1.25 * var(--u)); padding: calc(1.7 * var(--u)); }
+  .practice h2 { margin: 0; color: var(--mint); font-size: calc(1.4 * var(--u)); }
+  .practice .target { display: grid; place-items: center; border: 1px solid var(--line); border-radius: .6em; color: var(--ink); font-size: calc(2.4 * var(--u)); }
+  .practice .write-here { padding: .65em; border: 1px dashed #68789f; border-radius: .6em; color: var(--muted); font-size: calc(1.15 * var(--u)); }
+  .toolbar-example { position: absolute; top: calc(9 * var(--u)); inset-inline: calc(7.5 * var(--u)); margin: 0; text-align: center; }
+  .toolbar-example figcaption { margin-top: .5em; color: var(--muted); font-size: calc(1.05 * var(--u)); }
+  .tool-strip { display: inline-flex; align-items: center; gap: .55em; padding: .35em .6em; border: 1px solid #53617c; border-radius: .6em; background: #222b40; box-shadow: 0 .35em 1em #04091c66; color: #f6f7ff; font-size: calc(1.39 * var(--u)); line-height: 1; }
+  .tool-group { display: flex; align-items: center; gap: .2em; }
+  .tool-group + .tool-group { border-inline-start: 1px solid #465371; padding-inline-start: .55em; }
+  .tool-key { display: inline-grid; place-items: center; min-width: 1.55em; height: 1.24em; padding: 0 .28em; border-radius: .27em; background: #525c70; white-space: nowrap; }
+  .tool-key.example { background: #b7a9ff; color: #18213f; }
+  .tool-key.ink { min-width: 1.24em; background: var(--swatch); color: #18213f; }
+  .tool-grip { width: .24em; height: 1.16em; margin-right: .25em; border-radius: 1em; background: #a8afbf; }
+  .diagram .display-pair { inset: 13% 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.15 * var(--u)); align-items: stretch; }
+  .display-pair div { display: grid; gap: .55em; align-content: center; padding: .85em; border: 1px solid var(--line); border-radius: .7em; color: var(--muted); background: var(--panel); font-size: calc(1.4 * var(--u)); }
+  .display-pair strong { color: var(--ink); }
+  .display-pair .record { border-color: var(--mint); }
+  .display-pair .record strong { color: var(--mint); }
   nav { position: fixed; right: max(12px, 1.6vw); bottom: max(12px, 1.6vh); display: flex; align-items: center; gap: .5em; font-size: max(13px, calc(1 * var(--u))); }
   button { color: var(--ink); background: #263454; border: 1px solid #68789f; border-radius: .65em; font: 600 1em system-ui, sans-serif; padding: .48em .82em; cursor: pointer; }
   #next:not(:disabled) { background: #695ed0; border-color: #968bff; }
@@ -152,7 +172,6 @@
       <p class="kicker">Prepare a recording</p>
       <h1>Capture only the slide window.</h1>
       <p>Hide the deck’s presenter controls. Keep your transcript and playlist on the desktop, then select the slide window in your recorder.</p>
-      <p class="action"><kbd>⌘⇧A</kbd> Open the annotation toolbar and draw on the slide.</p>
     </div>
     <div class="diagram" role="img" aria-label="Capture the slides while leaving the transcript and playlist outside the capture">
       <div class="box carry">
@@ -163,7 +182,7 @@
     </div>
     <aside data-presentation-notes hidden>
       <p>Enable Hide presentation controls in Settings. This removes the marked rehearsal toolbar while leaving slide content and arrow-key navigation available.</p>
-      <p>Press Command–Shift–A to draw, then Escape to return to the slide. Capture only the slide window to include the ink while keeping the annotation toolbar, transcript, and playlist out of the recording.</p>
+      <p>Capture only the slide window to include your annotation ink while keeping the annotation toolbar, transcript, and playlist out of the recording.</p>
     </aside>
   </article>
   <article class="slide" data-presentation-slide hidden>
@@ -182,6 +201,88 @@
     <aside data-presentation-notes hidden>
       <p>Give the authoring agent PresentationMeld’s AGENTS.md and the slide authoring guide. Ask it to set aria-current to true on the active slide and place the complete narration in a hidden aside within each slide.</p>
       <p>Open your new deck with Command–O. Check the transcript, keyboard navigation, and deck layout at the intended resolution before you record.</p>
+    </aside>
+  </article>
+  <article class="slide" id="annotate" data-presentation-slide hidden>
+    <figure class="toolbar-example">
+      <div class="tool-strip" role="img" aria-label="Horizontal annotation toolbar. The ellipse, text, and selection tools are highlighted. Four ink swatches sit beside the palette.">
+        <div class="tool-group">
+          <span class="tool-grip"></span><span class="tool-key">↕</span>
+        </div>
+        <div class="tool-group">
+          <span class="tool-key">➤</span><span class="tool-key">✎</span><span class="tool-key">▱</span><span class="tool-key">╱</span><span class="tool-key">▭</span><span class="tool-key example">⬭</span><span class="tool-key">↗</span><span class="tool-key example">Aa</span><span class="tool-key">⊕</span><span class="tool-key example">⬚</span><span class="tool-key">◇</span>
+        </div>
+        <div class="tool-group">
+          <span class="tool-key">⠿</span><span class="tool-key ink" style="--swatch: #fff">✓</span><span class="tool-key ink" style="--swatch: #ff504f"></span><span class="tool-key ink" style="--swatch: #52e38b"></span><span class="tool-key ink" style="--swatch: #669cff"></span>
+          <span class="tool-key">8 px ⌄</span><span class="tool-key">Slide ⌄</span>
+        </div>
+        <div class="tool-group">
+          <span class="tool-key">↶</span><span class="tool-key">↷</span><span class="tool-key">⌫</span><span class="tool-key">◉</span><span class="tool-key">×</span>
+        </div>
+      </div>
+      <figcaption>Annotation toolbar · Ellipse, Text, and Select highlighted</figcaption>
+    </figure>
+    <div>
+      <p class="kicker">Try it in the app</p>
+      <h1>Annotate a slide.</h1>
+      <p>Press <kbd>⌘⇧A</kbd> to open the floating annotation toolbar.</p>
+      <ol class="practice-steps">
+        <li>Pick a color and use <strong>Ellipse</strong> to circle the key idea.</li>
+        <li>Use <strong>Text</strong> to add a note below it. Press <kbd>Return</kbd> to place it.</li>
+        <li>Use <strong>Select</strong> to move a mark, drag its corner handle to resize it, or press <kbd>Delete</kbd> to remove it.</li>
+      </ol>
+      <p class="action"><kbd>Esc</kbd> Return to slide navigation</p>
+    </div>
+    <div class="diagram">
+      <div class="box practice">
+        <h2>Practice area</h2>
+        <strong class="target">Key idea</strong>
+        <p class="write-here">Add your note here</p>
+      </div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Open the annotation toolbar and circle the key idea. Add a text note, then move or resize one of your marks.</p>
+      <p>Press Escape to leave drawing mode. Go back one slide, then return to see that your marks follow this slide. Use Annotate → Save Annotations to keep them for another session.</p>
+    </aside>
+  </article>
+  <article class="slide" id="reopen" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Pick up where you left off</p>
+      <h1>Reopen your session.</h1>
+      <p>Use <strong>Help → Getting Started</strong> to return to this guide anytime.</p>
+      <p class="action">Before closing a deck with marks you want to keep, choose <strong>Annotate → Save Annotations</strong>. Reopen the deck, then use <strong>Annotate → Open Annotations</strong> to bring the ink back.</p>
+    </div>
+    <div class="diagram" aria-label="What happens when you reopen PresentationMeld">
+      <div class="box carry">
+        <span>Window positions and playlist <b>Remembered</b></span>
+        <span>Last deck <b>Restored if enabled</b></span>
+        <span>Annotation ink <b>Saved separately</b></span>
+      </div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Open Help → Getting Started to return to this guide. PresentationMeld remembers window placement and the playlist.</p>
+      <p>Enable Reopen the last HTML file on launch in Settings to resume your deck. The deck can restore its slide when it stores the position in its URL. Save your annotation session as JSON and open it with the same deck to restore the marks.</p>
+    </aside>
+  </article>
+  <article class="slide" id="rehearse" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Two-display rehearsal</p>
+      <h1>Check what the recording sees.</h1>
+      <ol class="practice-steps">
+        <li>Open the transcript with <kbd>⌘⇧N</kbd> and drag it to the second display. Put the playlist there too if you use it.</li>
+        <li>Choose the <strong>slide window</strong> in your recorder. Record a few seconds while advancing a slide and drawing a mark.</li>
+        <li>Play the clip back. Check that the slide and ink are visible while your notes and toolbars stay private.</li>
+      </ol>
+    </div>
+    <div class="diagram">
+      <div class="display-pair">
+        <div class="record"><strong>Slide display</strong><span>Capture the slide window</span><span>Slides and ink</span></div>
+        <div><strong>Second display</strong><span>Presenter workspace</span><span>Transcript and playlist</span></div>
+      </div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Put the transcript and playlist on the second display and select the slide window as the recording source.</p>
+      <p>Record a short test, then check it for slide transitions and annotation ink. Confirm that the transcript, playlist, and floating annotation toolbar are outside the recording. Use Settings → Opening display if you want the windows to start on specific displays.</p>
     </aside>
   </article>
 </main>

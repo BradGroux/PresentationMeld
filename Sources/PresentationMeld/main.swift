@@ -878,7 +878,7 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             showPresenter(expanded: false)
             guard let cueWindow = presenter.window, cueWindow.isVisible, let screen = cueWindow.screen,
                   cueWindow.frame.maxY <= screen.frame.maxY - screen.safeAreaInsets.top,
-                  presenter.progressText == "Slide 2/6", !presenter.timerIsRunning else {
+                  presenter.progressText == "Slide 2/9", !presenter.timerIsRunning else {
                 throw DocumentationCapture.CaptureError.missingImage("compact presenter")
             }
             try DocumentationCapture.captureWindow(cueWindow, named: "camera-cue", in: folder)
@@ -910,6 +910,14 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             try DocumentationCapture.captureWindow(playlist.window, named: "playlist", in: folder)
             settings.update(preferences)
             try DocumentationCapture.captureWindow(settings.window, named: "settings", in: folder)
+            let annotationExercise = try await browser.evaluateJavaScript("""
+                for (const key of ['End', 'ArrowLeft', 'ArrowLeft']) {
+                    document.body.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true}));
+                }
+                document.querySelector('#annotate[aria-current="true"] .tool-strip') !== null;
+                """) as? Bool ?? false
+            guard annotationExercise else { throw DocumentationCapture.CaptureError.missingImage("annotation exercise") }
+            try await DocumentationCapture.captureSlide(browser, named: "getting-started-annotate", width: 960, in: folder)
             try Data().write(to: folder.appendingPathComponent(".done"), options: .atomic)
             NSApp.terminate(nil)
         } catch {
