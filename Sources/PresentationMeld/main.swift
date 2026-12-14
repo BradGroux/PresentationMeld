@@ -14,6 +14,11 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             """, arguments: ["key": key], in: nil, in: .page, completionHandler: nil)
     }
     private let notesBridge = SlideNotesBridge()
+    private lazy var annotationPalette = verifying ? AnnotationPalette() : windowSession.annotationPalette
+    private var editingAnnotationSwatch: Int?
+    private lazy var annotationToolbar = AnnotationToolbar(onCommand: { [weak self] command in
+        self?.applyAnnotation(command)
+    }, onHide: { [weak self] in self?.hideAnnotationToolbar() })
     private lazy var playlist = PlaylistController(defaults: defaults, preview: documentationPlaylist, current: { [weak self] in
         self?.currentEntry
     }, open: { [weak self] entry in
@@ -29,6 +34,7 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
     private var window: PresentationWindow!
     private var surface: PresentationSurface!
     private var browser: WKWebView { surface.browser }
+    private var annotations: SlideAnnotationCanvas { surface.annotations }
     private var currentFile: URL?
     private var assetRoot: URL?
     private var pendingFile: URL?
@@ -52,14 +58,14 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             preferences = Preferences(resolution: .standard, borderless: true, hideSlideControls: true, reopenFile: true)
         }
         if documentationFolder != nil { NSApp.appearance = NSAppearance(named: .darkAqua) }
-        setupMenu()
         let configuration = WKWebViewConfiguration()
         configuration.preferences.isElementFullscreenEnabled = false
         configuration.userContentController.add(notesBridge, name: SlideNotesBridge.channel)
         configureSlideControls(in: configuration.userContentController)
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
-        notesBridge.enabled = preferences.presenterNotes
+        notesBridge.readsNotes = preferences.presenterNotes
+        notesBridge.onSlide = { [weak self] in self?.annotations.setSlide($0) }
         notesBridge.onUpdate = { [weak self] in self?.presenter.update($0) }
         notesBridge.onOpen = { [weak self] in self?.showPresenter(expanded: true) }
         surface = PresentationSurface(browser: webView, resolution: preferences.resolution)
@@ -73,6 +79,15 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
         window.hasShadow = !preferences.borderless
         window.isReleasedWhenClosed = false
         window.contentView = surface
+        annotations.setPaint(annotationPalette.selectedColor)
+        annotations.onChange = { [weak self] in
+            guard let self else { return }
+            self.annotationToolbar.update(self.annotations, palette: self.annotationPalette)
+        }
+        let handleAnnotationKey: (UInt16) -> Bool = { [weak self] in self?.handleAnnotationKey($0) ?? false }
+        presenter.handleAnnotationKey = handleAnnotationKey
+        window.handleAnnotationKey = handleAnnotationKey
+        setupMenu()
         NotificationCenter.default.addObserver(self, selector: #selector(presenterDisplaysChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: NSApp)
         setWindowConstraints()
@@ -105,7 +120,12 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             playlist.hasPlacedWindow = windowSession.restoreFrame(of: playlistWindow, kind: .playlist)
             observeAuxiliaryClose(playlistWindow)
         }
-        for sessionWindow in [window, presenter.window, playlist.window].compactMap({ $0 }) {
+        if let toolbarWindow = annotationToolbar.window {
+            annotationToolbar.restore(windowSession.annotationLayout)
+            annotationToolbar.hasPlacedWindow = windowSession.restoreFrame(of: toolbarWindow, kind: .annotations, restoresSize: false)
+            annotationToolbar.onLayoutChange = { [weak self] in self?.windowSession.rememberAnnotationLayout($0) }
+        }
+        for sessionWindow in [window, presenter.window, playlist.window, annotationToolbar.window].compactMap({ $0 }) {
             for notification in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
                 NotificationCenter.default.addObserver(self, selector: #selector(windowFrameChanged),
                     name: notification, object: sessionWindow)
@@ -124,6 +144,7 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
     private func restoreAuxiliaryWindows() {
         if preferences.playlist && windowSession.wasShown(.playlist) { showPlaylist() }
         if preferences.presenterNotes && windowSession.presenterWasShown { showPresenter(expanded: presenter.isExpanded) }
+        if windowSession.wasShown(.annotations) { showAnnotationToolbar() }
     }
 
     private func rememberFrame(_ window: NSWindow) {
@@ -136,6 +157,8 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
                 expandedHeight: presenter.isExpanded ? window.frame.height : presenter.expandedHeight)
         } else if window === playlist.window {
             windowSession.rememberFrame(of: window, kind: .playlist)
+        } else if window === annotationToolbar.window {
+            windowSession.rememberFrame(of: window, kind: .annotations)
         }
     }
 
@@ -158,7 +181,7 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
         isQuitting = true
         rememberDeckLocation()
         if !verifying {
-            for sessionWindow in [window, presenter.window, playlist.window].compactMap({ $0 }) {
+            for sessionWindow in [window, presenter.window, playlist.window, annotationToolbar.window].compactMap({ $0 }) {
                 rememberFrame(sessionWindow)
             }
         }
@@ -188,6 +211,7 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             return file.path.hasPrefix(prefix)
         } ?? false
         rememberDeckLocation()
+        annotations.resetDocument()
         currentFile = file
         notesBridge.document = file
         if preferences.presenterNotes { presenter.update(nil) }
@@ -298,6 +322,187 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
 
     @objc private func togglePresenterTimer() { presenter.toggleTimer() }
 
+    private func showAnnotationToolbar() {
+        let screen = isShown(presenter.window) ? (presenter.window?.screen ?? window.screen) : window.screen
+        annotationToolbar.update(annotations, palette: annotationPalette)
+        annotationToolbar.show(on: screen)
+        setWindowShown(true, kind: .annotations)
+        if let panel = annotationToolbar.window { rememberFrame(panel) }
+    }
+
+    private func hideAnnotationToolbar() {
+        if let panel = annotationToolbar.window { rememberFrame(panel) }
+        annotations.setDrawing(false)
+        annotationToolbar.hide()
+        setWindowShown(false, kind: .annotations)
+    }
+
+    @objc private func toggleAnnotationToolbar() {
+        if isShown(annotationToolbar.window) { hideAnnotationToolbar() }
+        else { showAnnotationToolbar() }
+    }
+
+    @objc private func findAnnotationToolbar() { showAnnotationToolbar() }
+
+    @objc private func chooseAnnotationLayout(_ item: NSMenuItem) {
+        guard let orientation = AnnotationToolbarLayout.Orientation(rawValue: item.tag) else { return }
+        annotationToolbar.setLayout(orientation: orientation)
+        showAnnotationToolbar()
+    }
+
+    @objc private func chooseAnnotationToolbarSize(_ item: NSMenuItem) {
+        annotationToolbar.setSize(CGFloat(item.tag) / 100)
+        showAnnotationToolbar()
+    }
+
+    private func applyAnnotation(_ command: AnnotationCommand) {
+        guard annotations.isReady else { return }
+        switch command {
+        case .toggle:
+            setAnnotationDrawing(!annotations.isDrawing)
+        case .cursor: setAnnotationDrawing(false)
+        case .undo: annotations.undo()
+        case .redo: annotations.redo()
+        case .clear: annotations.clear()
+        case .hide: annotations.toggleInkVisibility()
+        case .tool(let tool):
+            annotations.tool = tool
+            if !annotations.isDrawing { setAnnotationDrawing(true) }
+        case .swatch(let index):
+            if annotationPalette.select(index) { updateAnnotationPalette() }
+        case .ink(let ink): replaceAnnotationSwatch(ink.paint, at: annotationPalette.selectedIndex)
+        case .width(let width): annotations.setWidth(width)
+        case .board(let board): annotations.setBoard(board)
+        case .customColor:
+            let panel = NSColorPanel.shared
+            panel.showsAlpha = false
+            panel.isContinuous = false
+            panel.setTarget(nil)
+            panel.color = annotationPalette.selectedColor.color
+            editingAnnotationSwatch = annotationPalette.selectedIndex
+            panel.setTarget(self)
+            panel.setAction(#selector(changeAnnotationColor(_:)))
+            panel.orderFront(nil)
+        }
+    }
+
+    private func replaceAnnotationSwatch(_ color: AnnotationPaint, at index: Int) {
+        annotationPalette.replace(color, at: index)
+        if index == annotationPalette.selectedIndex {
+            updateAnnotationPalette()
+        } else {
+            if !verifying { windowSession.rememberAnnotationPalette(annotationPalette) }
+            annotationToolbar.update(annotations, palette: annotationPalette)
+        }
+    }
+
+    private func updateAnnotationPalette() {
+        if !verifying { windowSession.rememberAnnotationPalette(annotationPalette) }
+        annotations.setPaint(annotationPalette.selectedColor)
+    }
+
+    private func setAnnotationDrawing(_ drawing: Bool) {
+        annotations.setDrawing(drawing)
+        if drawing {
+            if documentationFolder == nil { showPresentation() }
+            showAnnotationToolbar()
+        }
+    }
+
+    private func handleAnnotationKey(_ code: UInt16) -> Bool {
+        if annotations.isEditingText { return code == 53 && annotations.finishTextEditing(commit: false) }
+        guard annotations.isDrawing else { return false }
+        switch code {
+        case 53:
+            annotations.setDrawing(false)
+            return true
+        case 51, 117:
+            return annotations.deleteSelection()
+        default:
+            return false
+        }
+    }
+
+    @objc private func toggleAnnotation() { applyAnnotation(.toggle) }
+    @objc private func annotationCursor() { applyAnnotation(.cursor) }
+    @objc private func undoAnnotation() { applyAnnotation(.undo) }
+    @objc private func redoAnnotation() { applyAnnotation(.redo) }
+    @objc private func clearAnnotations() { applyAnnotation(.clear) }
+    @objc private func toggleAnnotationVisibility() { applyAnnotation(.hide) }
+    @objc private func customAnnotationInk() { applyAnnotation(.customColor) }
+
+    @objc private func changeAnnotationColor(_ panel: NSColorPanel) {
+        if let index = editingAnnotationSwatch, let paint = AnnotationPaint(panel.color) {
+            replaceAnnotationSwatch(paint, at: index)
+        }
+    }
+
+    @objc private func chooseAnnotationTool(_ item: NSMenuItem) {
+        if let tool = AnnotationTool(rawValue: item.tag) { applyAnnotation(.tool(tool)) }
+    }
+
+    @objc private func chooseAnnotationInk(_ item: NSMenuItem) {
+        if let ink = AnnotationInk(rawValue: item.tag) { applyAnnotation(.ink(ink)) }
+    }
+
+    @objc private func chooseAnnotationWidth(_ item: NSMenuItem) { applyAnnotation(.width(item.tag)) }
+
+    @objc private func chooseAnnotationBoard(_ item: NSMenuItem) {
+        if let board = AnnotationBoard(rawValue: item.tag) { applyAnnotation(.board(board)) }
+    }
+
+    @objc private func openAnnotationSession() {
+        let panel = NSOpenPanel()
+        panel.title = "Open Annotations"
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let session = try SlideAnnotationSession(data: Data(contentsOf: url))
+            if !annotations.session.slides.isEmpty {
+                let alert = NSAlert()
+                alert.messageText = "Replace the annotations in this deck?"
+                alert.addButton(withTitle: "Replace")
+                alert.addButton(withTitle: "Cancel")
+                guard alert.runModal() == .alertFirstButtonReturn else { return }
+            }
+            annotations.restore(session)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
+
+    @objc private func saveAnnotationSession() {
+        let panel = NSSavePanel()
+        panel.title = "Save Annotations"
+        panel.allowedContentTypes = [.json]
+        let deck = currentFile?.deletingPathExtension().lastPathComponent ?? "Deck"
+        panel.nameFieldStringValue = "\(deck)-annotations.json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try annotations.session.encoded().write(to: url, options: .atomic) }
+        catch { NSAlert(error: error).runModal() }
+    }
+
+    @objc private func exportAnnotatedSlide() { exportAnnotationPNG(inkOnly: false) }
+    @objc private func exportAnnotationInk() { exportAnnotationPNG(inkOnly: true) }
+
+    private func exportAnnotationPNG(inkOnly: Bool) {
+        let panel = NSSavePanel()
+        panel.title = inkOnly ? "Export Annotation Ink" : "Export Annotated Slide"
+        panel.allowedContentTypes = [.png]
+        let deck = currentFile?.deletingPathExtension().lastPathComponent ?? "Deck"
+        panel.nameFieldStringValue = "\(deck)-\(inkOnly ? "ink" : "slide").png"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { @MainActor in
+            do {
+                let data = try await AnnotationExport.png(from: browser, canvas: annotations, size: preferences.resolution.size,
+                                                          inkOnly: inkOnly)
+                try data.write(to: url, options: .atomic)
+            } catch {
+                NSAlert(error: error).runModal()
+            }
+        }
+    }
+
     @objc private func moveCueToCamera() {
         guard preferences.presenterNotes, currentFile != nil else { return }
         presenter.setExpanded(false)
@@ -306,6 +511,11 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
     }
 
     @objc private func presenterDisplaysChanged() {
+        if let panel = annotationToolbar.window, panel.isVisible,
+           !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(panel.frame) }) {
+            annotationToolbar.hasPlacedWindow = false
+            showAnnotationToolbar()
+        }
         guard let panel = presenter.window, panel.isVisible,
               !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(panel.frame) }) else { return }
         presenter.place(beside: window, displayID: preferences.notesDisplay, useOtherDisplay: preferences.notesOnOtherDisplay)
@@ -357,9 +567,11 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
 
     func windowWillClose(_ notification: Notification) {
         if notification.object as? NSWindow === window {
+            annotations.setDrawing(false)
             rememberDeckLocation()
             playlist.window?.orderOut(nil)
             presenter.hide()
+            annotationToolbar.hide()
         }
     }
 
@@ -386,7 +598,7 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
                 if presenter.timerIsRunning { presenter.toggleTimer() }
                 hidePresenter()
             }
-            notesBridge.enabled = next.presenterNotes
+            notesBridge.readsNotes = next.presenterNotes
             notesBridge.install(in: browser)
         }
         if next.notesDisplay != previous.notesDisplay ||
@@ -454,6 +666,12 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
         add(file, "Choose Asset Folder…", #selector(chooseAssetFolder))
         file.addItem(.separator())
         add(file, "Close Window", #selector(closeWindow), "w")
+        let edit = menu("Edit")
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Select All", action: #selector(NSResponder.selectAll(_:)), keyEquivalent: "a")
         let view = menu("View")
         add(view, "Show Full Transcript", #selector(toggleTranscript), "n", modifiers: [.command, .shift])
         add(view, "Show Compact Cue", #selector(toggleCompactCue), "c", modifiers: [.command, .shift])
@@ -462,6 +680,52 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
         add(view, "Start Presenter Timer", #selector(togglePresenterTimer))
         view.addItem(.separator())
         add(view, "Show Playlist", #selector(togglePlaylist), "l", modifiers: [.command, .shift])
+        add(view, "Annotate Slides", #selector(toggleAnnotation), "a", modifiers: [.command, .shift])
+        add(view, "Show Annotation Toolbar", #selector(toggleAnnotationToolbar))
+
+        let annotate = menu("Annotate")
+        add(annotate, "Annotate Slides", #selector(toggleAnnotation))
+        add(annotate, "Show Annotation Toolbar", #selector(toggleAnnotationToolbar))
+        add(annotate, "Hide Annotations", #selector(toggleAnnotationVisibility))
+        func choices(_ title: String, _ action: Selector, _ options: [(String, Int, NSImage?)]) -> NSMenu {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let submenu = NSMenu(title: title)
+            for (label, tag, image) in options {
+                let choice = submenu.addItem(withTitle: label, action: action, keyEquivalent: "")
+                choice.target = self
+                choice.tag = tag
+                choice.image = image
+            }
+            item.submenu = submenu
+            annotate.addItem(item)
+            return submenu
+        }
+        let toolChoices = choices("Tool", #selector(chooseAnnotationTool(_:)), AnnotationTool.allCases.map { ($0.title, $0.rawValue, nil) })
+        let cursor = NSMenuItem(title: "Cursor", action: #selector(annotationCursor), keyEquivalent: "")
+        cursor.target = self
+        toolChoices.insertItem(cursor, at: 0)
+        let ink = choices("Replace Selected Swatch", #selector(chooseAnnotationInk(_:)), AnnotationInk.allCases.map { ($0.title, $0.rawValue, $0.swatch) })
+        add(ink, "Custom Color…", #selector(customAnnotationInk))
+        _ = choices("Stroke Width", #selector(chooseAnnotationWidth(_:)), SlideAnnotationCanvas.widths.map { ("\($0) px", $0, nil) })
+        _ = choices("Background", #selector(chooseAnnotationBoard(_:)), AnnotationBoard.allCases.map { ($0.title, $0.rawValue, nil) })
+        let layouts = choices("Toolbar Layout", #selector(chooseAnnotationLayout(_:)), [
+            ("Horizontal", 0, nil), ("Vertical", 1, nil)
+        ])
+        layouts.addItem(.separator())
+        add(layouts, "Find Toolbar", #selector(findAnnotationToolbar))
+        _ = choices("Toolbar Size", #selector(chooseAnnotationToolbarSize(_:)), [
+            ("Small", 80, nil), ("Standard", 100, nil), ("Large", 140, nil)
+        ])
+        annotate.addItem(.separator())
+        add(annotate, "Undo Annotation", #selector(undoAnnotation), "z", modifiers: [.command, .option])
+        add(annotate, "Redo Annotation", #selector(redoAnnotation), "z", modifiers: [.command, .option, .shift])
+        add(annotate, "Clear Slide Annotations", #selector(clearAnnotations))
+        annotate.addItem(.separator())
+        add(annotate, "Open Annotations…", #selector(openAnnotationSession))
+        add(annotate, "Save Annotations…", #selector(saveAnnotationSession))
+        add(annotate, "Export Annotated Slide…", #selector(exportAnnotatedSlide))
+        add(annotate, "Export Annotation Ink…", #selector(exportAnnotationInk))
+
         let window = menu("Window")
         add(window, "Show Presentation", #selector(showPresentation), "p", modifiers: [.command, .shift])
         add(window, "Maximize Window", #selector(toggleMaximize), "m", modifiers: [.command, .shift])
@@ -479,6 +743,45 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         switch item.action {
+        case #selector(chooseAnnotationLayout(_:)):
+            item.state = item.tag == annotationToolbar.layout.orientation.rawValue ? .on : .off
+            return currentFile != nil
+        case #selector(chooseAnnotationToolbarSize(_:)):
+            item.state = abs(annotationToolbar.layout.scale - CGFloat(item.tag) / 100) < 0.005 ? .on : .off
+            return currentFile != nil
+        case #selector(findAnnotationToolbar):
+            return currentFile != nil
+        case #selector(toggleAnnotationToolbar):
+            item.title = isShown(annotationToolbar.window) ? "Hide Annotation Toolbar" : "Show Annotation Toolbar"
+            return currentFile != nil
+        case #selector(toggleAnnotation):
+            item.title = annotations.isDrawing ? "Stop Drawing" : "Annotate Slides"
+            return annotations.isReady
+        case #selector(toggleAnnotationVisibility):
+            item.title = annotations.inkVisible ? "Hide Annotations" : "Show Annotations"
+            return annotations.isReady
+        case #selector(chooseAnnotationTool(_:)):
+            item.state = annotations.isDrawing && item.tag == annotations.tool.rawValue ? .on : .off
+            return annotations.isReady
+        case #selector(annotationCursor):
+            item.state = annotations.isDrawing ? .off : .on
+            return annotations.isReady
+        case #selector(chooseAnnotationInk(_:)):
+            item.state = AnnotationInk(rawValue: item.tag)?.paint == annotationPalette.selectedColor ? .on : .off
+            return annotations.isReady
+        case #selector(chooseAnnotationWidth(_:)):
+            item.state = item.tag == annotations.width ? .on : .off
+            return annotations.isReady
+        case #selector(chooseAnnotationBoard(_:)):
+            item.state = item.tag == annotations.board.rawValue ? .on : .off
+            return annotations.isReady
+        case #selector(undoAnnotation): return annotations.canUndo
+        case #selector(redoAnnotation): return annotations.canRedo
+        case #selector(clearAnnotations): return annotations.hasMarks
+        case #selector(saveAnnotationSession): return !annotations.session.slides.isEmpty
+        case #selector(exportAnnotationInk): return annotations.hasMarks && annotations.inkVisible
+        case #selector(openAnnotationSession), #selector(exportAnnotatedSlide), #selector(customAnnotationInk):
+            return annotations.isReady
         case #selector(toggleTranscript):
             item.title = isShown(presenter.window) && presenter.isExpanded ? "Hide Presenter" : "Show Full Transcript"
             return preferences.presenterNotes && currentFile != nil
@@ -542,9 +845,14 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
             """
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        annotations.resetDocument()
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         window.title = webView.title.flatMap { $0.isEmpty ? nil : $0 } ?? "PresentationMeld"
         if window.isKeyWindow { window.makeFirstResponder(browser) }
+        annotations.setSlide(webView.url?.absoluteString)
         notesBridge.install(in: webView)
         if let folder = documentationFolder {
             Task { await captureDocumentation(in: folder) }
@@ -592,6 +900,13 @@ final class Presenter: NSObject, NSApplicationDelegate, NSMenuItemValidation, WK
                 throw DocumentationCapture.CaptureError.missingImage("resized presenter")
             }
             hidePresenter()
+            try await DocumentationCapture.captureAnnotations(surface, in: folder)
+            showAnnotationToolbar()
+            guard let toolWindow = annotationToolbar.window, toolWindow !== window else {
+                throw DocumentationCapture.CaptureError.annotationCheck("independent toolbar window")
+            }
+            try DocumentationCapture.captureToolbar(annotationToolbar, canvas: annotations, in: folder)
+            hideAnnotationToolbar()
             try DocumentationCapture.captureWindow(playlist.window, named: "playlist", in: folder)
             settings.update(preferences)
             try DocumentationCapture.captureWindow(settings.window, named: "settings", in: folder)

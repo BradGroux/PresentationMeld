@@ -30,6 +30,7 @@ final class PresentationWindow: NSWindow {
     static let borderless: StyleMask = [.borderless, .resizable]
     private var frameBeforeMaximize: NSRect?
     private var maximizedFrame: NSRect?
+    var handleAnnotationKey: ((UInt16) -> Bool)?
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
@@ -43,6 +44,9 @@ final class PresentationWindow: NSWindow {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown,
+           event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty,
+           handleAnnotationKey?(event.keyCode) == true { return }
         if isBorderless && event.type == .leftMouseDown && event.modifierFlags.contains(.option) {
             performDrag(with: event)
             return
@@ -103,6 +107,7 @@ final class PresentationWindow: NSWindow {
 
 final class PresentationSurface: NSView {
     let browser: WKWebView
+    let annotations = SlideAnnotationCanvas()
     private let grip = ResizeGrip { window, start, delta in
         (window as? PresentationWindow)?.cornerFrame(from: start, delta: delta) ?? start
     }
@@ -117,6 +122,8 @@ final class PresentationSurface: NSView {
         wantsLayer = true
         layer?.backgroundColor = NSColor.black.cgColor
         addSubview(browser)
+        annotations.wantsLayer = true
+        addSubview(annotations)
         addSubview(grip)
     }
 
@@ -130,6 +137,7 @@ final class PresentationSurface: NSView {
         let size = resolution.scaled(by: scale)
         browser.frame = NSRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
                                width: size.width, height: size.height)
+        annotations.frame = browser.frame
         if browser.pageZoom != scale { browser.pageZoom = scale }
         grip.frame = NSRect(x: bounds.maxX - 16, y: 0, width: 16, height: 16)
         grip.isHidden = (window as? PresentationWindow)?.isBorderless != true

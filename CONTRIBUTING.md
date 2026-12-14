@@ -13,6 +13,8 @@ PresentationMeld uses Swift, AppKit, and WebKit. The Swift package has one execu
 | Display discovery and window placement | `Sources/PresentationMeld/Displays.swift` |
 | Window geometry and visibility restoration | `Sources/PresentationMeld/WindowSession.swift` |
 | Presenter window and the local-deck notes bridge | `Sources/PresentationMeld/PresenterWindow.swift` and `SlideNotesBridge.swift` |
+| In-window slide annotation, history, and PNG export | `Sources/PresentationMeld/AnnotationCanvas.swift`, `SlideAnnotations.swift`, and `AnnotationExport.swift` |
+| Floating annotation controls | `Sources/PresentationMeld/AnnotationToolbar.swift` |
 | Ordered HTML deck queue | `Sources/PresentationMeld/Playlist.swift` |
 | About window and profile links | `Sources/PresentationMeld/About.swift` |
 | Bundled Getting Started deck | `examples/slide-deck.html` |
@@ -57,4 +59,4 @@ Edit `Resources/AppIcon.svg`. Install `librsvg` with Homebrew if needed, then ru
 
 ## Refresh the documentation screenshots
 
-Run `./script/capture_docs.sh` on a Mac with a desktop session. It uses a temporary copy of the app and the built-in Getting Started deck. It captures the slide viewport, both presenter modes, the playlist, and Settings. The temporary bundle has a separate identifier and leaves your regular app session and playlist alone. Inspect the five PNGs under `docs/screenshots/` before committing them. When changing either presenter mode, also update `presenter-modes.gif` from the compact and expanded captures. Align the top edges and give the transcript enough time to read.
+Run `./script/capture_docs.sh` on a Mac with a desktop session. It uses a temporary copy of the app and the built-in Getting Started deck. It captures the slide viewport, an annotated slide, the horizontal and vertical annotation toolbars, both presenter modes, the playlist, and Settings. It also checks scaled swatches, toolbar padding, and the shared eraser and palette row. The temporary bundle has a separate identifier and leaves your regular app session and playlist alone. Inspect the PNGs under `docs/screenshots/` before committing them. When changing either presenter mode, also update `presenter-modes.gif` from the compact and expanded captures. Align the top edges and give the transcript enough time to read.

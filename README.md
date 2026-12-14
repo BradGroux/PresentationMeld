@@ -68,6 +68,24 @@ Still images of the [compact cue](docs/screenshots/camera-cue.png) and [full tra
 
 Capture only the slide window to keep both presenter modes out of the recording. A full-display capture can include the presenter window if it’s visible on that display.
 
+### Live slide annotation
+
+Press **⌘⇧A** to start drawing and open the floating annotation toolbar, or use **View → Show Annotation Toolbar** to show it in cursor mode. Click a tool to start drawing. Click **Cursor** or press **Escape** to interact with the slide again. The four swatches start as white, red, green, and blue. To replace one, select it and click the palette icon, then pick a preset or **Custom Color…**. Your swatches are saved between launches. Drag the handle to move the bar or the bottom-right grip to resize it.
+
+The toolbar follows [dm-annotate](https://github.com/BradGroux/dm-annotate) with a single-row horizontal layout and a two-column vertical layout. Switch layouts on the bar or under **Annotate → Toolbar Layout**. Use **Annotate → Toolbar Size** for Small, Standard, or Large. The app remembers the layout, size, and position.
+
+![Single-row horizontal annotation toolbar with drawing tools and ink controls](docs/screenshots/annotation-toolbar.png)
+
+See the [two-column vertical toolbar](docs/screenshots/annotation-toolbar-vertical.png).
+
+Click a finished mark to select it, then drag it to move it or press **Delete** to remove it. Use **Select** to grab and drag a mark in one motion. Drag a shape or text box's handle to resize it. With the **Text** tool, click on the slide and type in place. **Return** commits the text, **⇧Return** starts a new line, and **Escape** cancels editing. Double-click placed text to edit it again.
+
+The **Annotate** menu offers undo, redo, clear, hide, and whiteboard or blackboard backgrounds. The laser pointer disappears when you release the mouse.
+
+![An arrow and rectangle drawn over the built-in window-sizing slide](docs/screenshots/annotation.png)
+
+Marks follow the slide as you resize and appear in recordings of the slide window. The floating toolbar stays outside that capture and remembers its position. Each recognized slide has its own marks and undo history while the deck is open. Use **Annotate → Save Annotations** before switching decks or quitting, and reopen the JSON file with the same deck to restore its marks. From the same menu you can export a flattened slide PNG or a transparent ink-only PNG at the selected layout resolution.
+
 ### Playlist
 
 Use **View → Show Playlist** or **⌘⇧L**. **Add Files** queues local HTML decks and **Add Current** queues the open deck. To reorder, drag the rows or use the up and down buttons. Open the selected file or step through the queue manually. The slide window switches decks while the playlist and transcript stay in place. Decks that write their slide position into the URL can resume at that position.
@@ -105,6 +123,8 @@ The app remembers your settings, deck order, window positions and sizes, the pre
 | Show or hide playlist | **⌘⇧L** |
 | Show compact cue or hide presenter | **⌘⇧C** |
 | Expand or collapse presenter | **⌘⌥C** |
+| Start or stop drawing on slides | **⌘⇧A**, or **Escape** to stop |
+| Undo or redo an annotation | **⌘⌥Z / ⌘⌥⇧Z** |
 | Return focus to slides | **⌘⇧P** |
 | Maximize or restore | **⌘⇧M**, or the green window button when framed |
 | Actual Pixels | **⌘0** |
@@ -117,10 +137,6 @@ The app remembers your settings, deck order, window positions and sizes, the pre
 Give your agent [AGENTS.md](AGENTS.md) for the deck-building workflow and the [HTML authoring reference](docs/AUTHORING-SLIDES.md) for the markup. The [Getting Started deck source](examples/slide-deck.html) is a working example with system fonts, keyboard navigation, URL-based slide positions, per-slide transcripts, and animations that respect reduced-motion settings.
 
 To attach narration, add a hidden `data-presentation-notes` element inside each slide and mark the active slide as described in [Add a transcript to each slide](docs/AUTHORING-SLIDES.md#add-a-transcript-to-each-slide). Then use **View → Show Full Transcript** while testing.
-
-## Roadmap
-
-**Live slide annotation.** Draw over the active slide with a pen, highlighter, or arrows. Switch between drawing and normal slide interaction with a keyboard shortcut, and undo or clear marks mid-presentation. Marks should stay aligned with the slide as the window resizes and appear when a recorder captures only the slide window. Keep tool controls in the presenter window. [dm-annotate](https://github.com/BradGroux/dm-annotate) is the reference for the drawing tools and keyboard workflow.
 
 ## Troubleshooting and contributing
 

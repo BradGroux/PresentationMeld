@@ -2,18 +2,20 @@ import AppKit
 
 private final class PresenterPanel: NSPanel {
     var onNavigate: ((String) -> Void)?
+    var handleAnnotationKey: ((UInt16) -> Bool)?
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
     override func sendEvent(_ event: NSEvent) {
         let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        if event.type == .keyDown, modifiers.isEmpty,
-           let key = event.charactersIgnoringModifiers?.unicodeScalars.first?.value {
-            if key == NSLeftArrowFunctionKey {
+        if event.type == .keyDown, modifiers.isEmpty {
+            if handleAnnotationKey?(event.keyCode) == true { return }
+            let key = event.charactersIgnoringModifiers?.unicodeScalars.first?.value
+            if key == UInt32(NSLeftArrowFunctionKey) {
                 onNavigate?("ArrowLeft")
                 return
             }
-            if key == NSRightArrowFunctionKey {
+            if key == UInt32(NSRightArrowFunctionKey) {
                 onNavigate?("ArrowRight")
                 return
             }
@@ -22,7 +24,7 @@ private final class PresenterPanel: NSPanel {
     }
 }
 
-private final class PresenterDragHandle: NSImageView {
+final class WindowDragHandle: NSImageView {
     override var mouseDownCanMoveWindow: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
@@ -44,6 +46,9 @@ final class PresenterWindow: NSWindowController {
     private let transcript = NSTextView()
     private let details = NSScrollView()
     private let expand = NSButton()
+    var handleAnnotationKey: ((UInt16) -> Bool)? {
+        didSet { (window as? PresenterPanel)?.handleAnnotationKey = handleAnnotationKey }
+    }
     private var timer: Timer?
     private var startedAt: TimeInterval?
     private let onHide: () -> Void
@@ -89,7 +94,7 @@ final class PresenterWindow: NSWindowController {
         let hide = NSButton()
         configure(hide, action: #selector(dismiss))
         setIcon(on: hide, symbol: "xmark", label: "Hide Presenter")
-        let grip = PresenterDragHandle()
+        let grip = WindowDragHandle()
         grip.image = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: "Drag to move Presenter")
         grip.contentTintColor = .secondaryLabelColor
         grip.toolTip = "Drag to move Presenter"

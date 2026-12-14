@@ -31,6 +31,8 @@ Split your narration by slide. Put the text for each slide inside a hidden `data
 
 Open the HTML file in PresentationMeld, check **Settings → Enable presenter window**, then use **View → Show Full Transcript** or **⌘⇧N**. The presenter window follows the active slide. Paragraphs and list items appear as separate blocks of plain text. Keep the transcript element hidden so it stays out of the slide window.
 
+The active-slide markers also help PresentationMeld keep annotations attached to each slide. Give marked slides stable, unique HTML IDs if their order can change. PresentationMeld uses the order as a fallback for recognized slides and the page URL for decks without active-slide markup.
+
 **View → Show Compact Cue** shows the first line in the same window. Write that line as a short prompt the presenter can read at a glance. Mark each slide with `data-presentation-slide` to show its position and the deck's slide count in both modes.
 
 Try the [Getting Started example](../examples/slide-deck.html) and press **→** with the transcript open. Each slide has a different transcript. If your own transcript is blank, check that the active slide is marked and that its transcript element is inside that slide and contains text. SSTB lesson decks can keep their existing embedded transcripts.

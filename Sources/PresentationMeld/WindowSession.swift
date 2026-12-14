@@ -2,7 +2,7 @@ import AppKit
 
 struct WindowSession {
     enum Kind: String {
-        case slides, notes, playlist, cameraCue, presenter
+        case slides, notes, playlist, cameraCue, presenter, annotations
     }
 
     private struct Placement: Codable {
@@ -11,6 +11,34 @@ struct WindowSession {
     }
 
     let defaults: UserDefaults
+
+    var annotationLayout: AnnotationToolbarLayout {
+        guard let data = defaults.data(forKey: "session.annotations.layout"),
+              let layout = try? JSONDecoder().decode(AnnotationToolbarLayout.self, from: data) else {
+            return AnnotationToolbarLayout()
+        }
+        return layout
+    }
+
+    func rememberAnnotationLayout(_ layout: AnnotationToolbarLayout) {
+        if let data = try? JSONEncoder().encode(layout) {
+            defaults.set(data, forKey: "session.annotations.layout")
+        }
+    }
+
+    var annotationPalette: AnnotationPalette {
+        guard let data = defaults.data(forKey: "session.annotations.palette"),
+              let palette = try? JSONDecoder().decode(AnnotationPalette.self, from: data), palette.isValid else {
+            return AnnotationPalette()
+        }
+        return palette
+    }
+
+    func rememberAnnotationPalette(_ palette: AnnotationPalette) {
+        if let data = try? JSONEncoder().encode(palette) {
+            defaults.set(data, forKey: "session.annotations.palette")
+        }
+    }
 
     var presenterWasShown: Bool {
         defaults.object(forKey: visibilityKey(.presenter)) as? Bool ?? (wasShown(.notes) || wasShown(.cameraCue))
@@ -52,12 +80,16 @@ struct WindowSession {
         }
     }
 
-    func restoreFrame(of window: NSWindow, kind: Kind) -> Bool {
+    func restoreFrame(of window: NSWindow, kind: Kind, restoresSize: Bool = true) -> Bool {
         guard let saved = placement(for: kind),
               let screen = NSScreen.presentationDisplay(for: saved.display) else { return false }
 
         let visible = screen.visibleFrame
         var frame = saved.frame.offsetBy(dx: visible.minX, dy: visible.minY)
+        if !restoresSize {
+            frame = NSRect(x: frame.minX, y: frame.maxY - window.frame.height,
+                           width: window.frame.width, height: window.frame.height)
+        }
         if kind == .slides, frame.width > visible.width || frame.height > visible.height {
             let content = window.contentRect(forFrameRect: frame)
             let available = window.contentRect(forFrameRect: visible)

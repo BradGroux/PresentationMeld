@@ -13,12 +13,13 @@ enum WindowStyle {
     }
 
     static func button(_ title: String, symbol: String? = nil, primary: Bool = false,
-                       target: AnyObject, action: Selector) -> NSButton {
+                       accentColor: NSColor? = nil, target: AnyObject, action: Selector) -> NSButton {
         let button = WindowActionButton(frame: .zero)
         button.title = title
         button.target = target
         button.action = action
         button.usesAccent = primary
+        button.accentColor = accentColor
         button.setButtonType(.momentaryPushIn)
         button.isBordered = false
         button.contentTintColor = primary ? .white : .labelColor
@@ -44,6 +45,7 @@ enum WindowStyle {
 
 private final class WindowActionButton: NSButton {
     var usesAccent = false
+    var accentColor: NSColor?
 
     override var intrinsicContentSize: NSSize {
         let natural = super.intrinsicContentSize
@@ -52,7 +54,7 @@ private final class WindowActionButton: NSButton {
 
     override func draw(_ dirtyRect: NSRect) {
         let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 8, yRadius: 8)
-        let background = usesAccent ? WindowStyle.primaryAction : WindowStyle.secondaryAction
+        let background = usesAccent ? (accentColor ?? WindowStyle.primaryAction) : WindowStyle.secondaryAction
         let fill = isHighlighted ? background.blended(withFraction: 0.18, of: .black) ?? background : background
         fill.withAlphaComponent(isEnabled ? 1 : 0.4).setFill()
         shape.fill()
@@ -76,6 +78,8 @@ private final class WindowActionButton: NSButton {
 }
 
 final class WindowCard: NSView {
+    private var contentMargins: [NSLayoutConstraint] = []
+
     init(_ content: NSView, padding: CGFloat = 14) {
         super.init(frame: .zero)
         wantsLayer = true
@@ -86,12 +90,19 @@ final class WindowCard: NSView {
 
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
-        NSLayoutConstraint.activate([
+        contentMargins = [
             content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: padding),
             content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -padding),
             content.topAnchor.constraint(equalTo: topAnchor, constant: padding),
             content.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -padding)
-        ])
+        ]
+        NSLayoutConstraint.activate(contentMargins)
+    }
+
+    func setContentPadding(horizontal: CGFloat, vertical: CGFloat) {
+        for (constraint, value) in zip(contentMargins, [horizontal, -horizontal, vertical, -vertical]) {
+            constraint.constant = value
+        }
     }
 
     @available(*, unavailable)

@@ -47,3 +47,10 @@ Deck changes reuse the slide window and leave the auxiliary windows open. The tr
 ## Add a transcript to your own deck
 
 Put narration in a hidden `data-presentation-notes` element on each slide. Mark slides with `data-presentation-slide` and set `aria-current="true"` on the active slide. See [the markup example](AUTHORING-SLIDES.md#add-a-transcript-to-each-slide). Test both slide navigation and an open transcript before handing off a deck.
+
+## Draw during a presentation
+
+1. Press **⌘⇧A** to open the floating annotation toolbar and start drawing. Use **View → Show Annotation Toolbar** to set up the toolbar before drawing. Drag the handle to move it or the corner to resize it. Switch between horizontal and vertical on the toolbar or under **Annotate → Toolbar Layout**.
+2. Choose a drawing tool to start or resume drawing. Click **Cursor** or press **Escape** to interact with the page again. Completed marks remain visible until you undo, clear, or hide them. Select **Whiteboard** or **Blackboard** in the background controls for a blank surface, and **Slide** to bring the deck back.
+3. Click a finished mark, then drag it to move it or press **Delete** to remove it. Shapes and text boxes have a resize handle. Choose **Text** and click on the slide to type in place. Press **Return** to commit or **⇧Return** for a new line. Double-click placed text to edit it again.
+4. Capture only the slide window to record the marks with the deck. Use **Export Annotated Slide** for a still image or **Export Annotation Ink** for a transparent PNG. Save the annotation session as JSON if you want to revisit the marks after closing or switching decks.
