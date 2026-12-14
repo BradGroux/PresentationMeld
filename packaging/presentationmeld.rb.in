@@ -1,0 +1,14 @@
+cask "presentationmeld" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "@URL@"
+  name "PresentationMeld"
+  desc "@DESCRIPTION@"
+  homepage "@HOMEPAGE@"
+
+  depends_on macos: :sonoma
+  @ARCH@
+
+  app "PresentationMeld.app"
+end

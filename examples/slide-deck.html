@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="2026.12.14">
+<title>Getting Started with PresentationMeld</title>
+<style>
+  :root {
+    color-scheme: dark; font-family: system-ui, sans-serif;
+    --u: min(1vw, 1.7778vh); --ink: #f6f7ff; --muted: #b8c3e1; --accent: #b7a9ff;
+    --line: #485679; --panel: #18213f; --mint: #83e6d5;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e1428; color: var(--ink); }
+  main { position: relative; width: calc(100 * var(--u)); aspect-ratio: 16 / 9; overflow: hidden; background: radial-gradient(ellipse at 84% 19%, #28325e, transparent 61%), #10172e; }
+  article { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); gap: calc(5 * var(--u)); align-items: center; padding: calc(7.5 * var(--u)); }
+  h1 { margin: .22em 0 .35em; font-size: calc(5.7 * var(--u)); line-height: 1.02; letter-spacing: -.055em; }
+  p { margin: 0; color: var(--muted); font-size: calc(2.05 * var(--u)); line-height: 1.45; }
+  .kicker { color: var(--accent); font-size: calc(.95 * var(--u)); font-weight: 730; letter-spacing: .14em; text-transform: uppercase; }
+  .action { margin-top: calc(2 * var(--u)); font-size: calc(1.55 * var(--u)); color: var(--ink); }
+  kbd { display: inline-block; padding: .06em .36em; border: 1px solid #6976a1; border-radius: .38em; background: #283454; font: 600 .9em system-ui, sans-serif; white-space: nowrap; }
+  .diagram { position: relative; aspect-ratio: 1.2; isolation: isolate; }
+  .diagram .box { position: absolute; border: 1px solid var(--line); background: var(--panel); border-radius: calc(1.35 * var(--u)); overflow: hidden; box-shadow: 0 calc(1.1 * var(--u)) calc(2.8 * var(--u)) #04091c55; }
+  .slide-card { inset: 23% 4% 11% 4%; display: grid; place-items: center; background: linear-gradient(140deg, #313e76, #171f3c 65%) !important; }
+  .slide-card strong { font-size: calc(3.7 * var(--u)); letter-spacing: -.05em; text-align: center; }
+  .source-file { right: 1%; top: 6%; padding: .65em 1em; color: var(--mint); font-size: calc(1.12 * var(--u)); font-family: ui-monospace, monospace; }
+  .hud { position: absolute; right: 7%; bottom: 4%; background: #263253; color: var(--accent); padding: .45em .75em; border: 1px solid #667399; border-radius: .6em; font-size: calc(1.02 * var(--u)); white-space: nowrap; }
+  .size-outline { position: absolute; inset: 18% 1% 15%; border: 1px dashed #8f9fc2; border-radius: calc(1.35 * var(--u)); }
+  .resizable { inset: 25% 8% 22%; display: grid; align-content: center; justify-items: center; gap: .25em; transform-origin: top left; }
+  .resizable strong { font-size: calc(2.7 * var(--u)); color: var(--mint); }
+  .resizable small { color: var(--muted); font-size: calc(1.05 * var(--u)); }
+  .monitor { top: 25%; width: 51%; height: 55%; padding: 6%; }
+  .monitor strong, .queue strong, .recipe strong { display: block; font-size: calc(1.4 * var(--u)); margin-bottom: .6em; }
+  .monitor .line { display: block; height: calc(.42 * var(--u)); margin: calc(.56 * var(--u)) 0; border-radius: 1em; background: #6676a4; }
+  .monitor .line.short { width: 65%; }
+  .projected { left: 0; }
+  .reader { right: 0; top: 39%; height: 48%; background: #223557 !important; }
+  .reader strong { color: var(--mint); }
+  .queue { inset: 12% 6% 11%; padding: calc(1.6 * var(--u)); }
+  .queue-list { display: grid; gap: calc(.55 * var(--u)); }
+  .queue-row { display: flex; align-items: center; justify-content: space-between; padding: .52em .74em; border: 1px solid #405277; border-radius: .55em; font-size: calc(1.18 * var(--u)); background: #212d4e; }
+  .queue-row.current { color: var(--mint); border-color: #5c9e98; background: #254757; }
+  .recipe { inset: 16% 1% 15%; padding: calc(1.7 * var(--u)); display: grid; align-content: center; gap: .7em; }
+  .recipe code { font: calc(1.06 * var(--u)) / 1.7 ui-monospace, monospace; color: var(--mint); }
+  .recipe code span { display: block; }
+  .carry { display: grid; gap: calc(.8 * var(--u)); padding: calc(1.6 * var(--u)); inset: 18% 6%; align-content: center; }
+  .carry span { display: flex; justify-content: space-between; border-bottom: 1px solid #415476; color: var(--ink); font-size: calc(1.25 * var(--u)); padding-bottom: .5em; }
+  .carry b { color: var(--mint); font-weight: 650; }
+  nav { position: fixed; right: max(12px, 1.6vw); bottom: max(12px, 1.6vh); display: flex; align-items: center; gap: .5em; font-size: max(13px, calc(1 * var(--u))); }
+  button { color: var(--ink); background: #263454; border: 1px solid #68789f; border-radius: .65em; font: 600 1em system-ui, sans-serif; padding: .48em .82em; cursor: pointer; }
+  #next:not(:disabled) { background: #695ed0; border-color: #968bff; }
+  button:hover:not(:disabled) { filter: brightness(1.17); }
+  button:active:not(:disabled) { filter: brightness(.84); }
+  button:disabled { opacity: .38; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  output { min-width: 3.8em; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .is-animating .source-file { animation: open-file 800ms ease-out both; }
+  .is-animating .slide-card { animation: reveal-window 850ms 160ms ease-out both; }
+  .is-animating .resizable { animation: resize-window 1250ms ease-in-out both; }
+  .is-animating .reader { animation: move-notes 1350ms ease-in-out both; }
+  .is-animating .queue-row.current { animation: reorder 1250ms ease-in-out both; }
+  .is-animating .queue-row:last-child { animation: make-room 1250ms ease-in-out both; }
+  .is-animating .carry span { animation: retain 420ms ease-out both; }
+  .is-animating .carry span:nth-child(2) { animation-delay: 110ms; }
+  .is-animating .carry span:nth-child(3) { animation-delay: 220ms; }
+  .is-animating .recipe { animation: retain 550ms ease-out both; }
+  @keyframes open-file { from { transform: translate(-65%, -14%); opacity: .45; } }
+  @keyframes reveal-window { from { transform: scale(.9); opacity: .3; } }
+  @keyframes resize-window { from { transform: scale(.77); } 40% { transform: scale(.77); } }
+  @keyframes move-notes { from { transform: translate(-64%, -27%); } 35% { transform: translate(-64%, -27%); } }
+  @keyframes reorder { from { transform: translateY(115%); opacity: .65; } 35% { transform: translateY(115%); opacity: .65; } }
+  @keyframes make-room { from { transform: translateY(-115%); } 35% { transform: translateY(-115%); } }
+  @keyframes retain { from { transform: translateY(11px); opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .is-animating * { animation: none !important; } }
+</style>
+<main aria-label="Getting Started with PresentationMeld">
+  <article class="slide active" data-presentation-slide aria-current="true">
+    <div>
+      <p class="kicker">Getting started</p>
+      <h1>PresentationMeld</h1>
+      <p>Present HTML slide decks built by AI agents in a borderless macOS window.</p>
+      <p class="action">Press <kbd>←</kbd> or <kbd>→</kbd> to move through this guide.</p>
+    </div>
+    <div class="diagram" aria-hidden="true">
+      <div class="box slide-card"><strong>Your deck</strong></div>
+      <div class="box source-file">slides.html</div>
+      <div class="hud">⌘O · Open HTML File</div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Welcome to PresentationMeld. You are already looking at a local HTML deck in the app. Left and Right Arrow move through this guide.</p>
+      <p>To present your own deck, press Command–O and open its HTML entry point. If it references assets outside its folder, choose their shared parent under File → Choose Asset Folder.</p>
+    </aside>
+  </article>
+  <article class="slide" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Set up the slide window</p>
+      <h1>Fit the window. Keep the layout.</h1>
+      <p>Set your canvas in Settings, then drag a corner to change the on-screen size. The deck keeps its selected layout resolution.</p>
+      <p class="action"><kbd>⌘,</kbd> Settings &nbsp; <kbd>⌘⇧M</kbd> Maximize or restore</p>
+    </div>
+    <div class="diagram" role="img" aria-label="A slide window grows inside the desktop while retaining its 1920 by 1080 layout">
+      <div class="size-outline"></div>
+      <div class="box resizable"><strong>1920 × 1080</strong><small>Layout resolution</small></div>
+      <div class="hud">⌘⇧K · Toggle borderless frame</div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Choose 1920 by 1080 for a typical widescreen deck. The animation shows the same layout at two physical sizes. Choose Actual Pixels from Window to make the display match the requested pixel size when it fits.</p>
+      <p>Command–Shift–M maximizes the window within the current desktop. Hold Option and drag inside a borderless window to move it.</p>
+    </aside>
+  </article>
+  <article class="slide" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Read while you present</p>
+      <h1>Keep the transcript beside the slides.</h1>
+      <p>The presenter window follows your slide. Read the full transcript or collapse it to a one-line cue.</p>
+      <p class="action"><kbd>⌘⇧N</kbd> Full transcript <span>·</span> <kbd>⌘⇧C</kbd> Compact cue</p>
+    </div>
+    <div class="diagram" role="img" aria-label="The transcript moves away from the slide window and stays alongside it">
+      <div class="box monitor projected"><strong>Slide window</strong><i class="line"></i><i class="line short"></i></div>
+      <div class="box monitor reader"><strong>Transcript</strong><i class="line"></i><i class="line"></i><i class="line short"></i></div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>You are reading this slide’s transcript. Advance one slide and you will see the playlist instructions here.</p>
+      <p>Drag the presenter window to another monitor and drag its bottom-right corner to resize it. Press Command–Option–C to switch modes in place. Choose Move Cue to Camera in the View menu to bring it under the notch. Click Start when you want to begin timing.</p>
+    </aside>
+  </article>
+  <article class="slide" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Build a queue</p>
+      <h1>Arrange your decks in the playlist.</h1>
+      <p>Add local HTML files, then drag rows or use the up and down buttons. Open a deck when you’re ready to present it.</p>
+      <p class="action"><kbd>⌘⇧L</kbd> Playlist &nbsp; <kbd>⌘⌥P</kbd> Previous &nbsp; <kbd>⌘⌥N</kbd> Next</p>
+    </div>
+    <div class="diagram" role="img" aria-label="The demo deck moves from the last row to the second row in the presentation playlist">
+      <div class="box queue">
+        <strong>Presentation Playlist</strong>
+        <div class="queue-list">
+          <div class="queue-row">01 · Opening</div>
+          <div class="queue-row current">02 · Demo <span>↑</span></div>
+          <div class="queue-row">03 · Questions</div>
+        </div>
+      </div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Open the playlist and choose Add Files to select multiple HTML decks. Add Current queues the deck already open.</p>
+      <p>Drag the demo row into position or use an arrow button. Switching decks keeps the transcript and playlist in place. Decks that record their position in the URL can reopen at the same slide.</p>
+    </aside>
+  </article>
+  <article class="slide" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Prepare a recording</p>
+      <h1>Capture only the slide window.</h1>
+      <p>Hide the deck’s presenter controls. Keep your transcript and playlist on the desktop, then select the slide window in your recorder.</p>
+      <p class="action">Your window layout and View choices are remembered when you reopen the app.</p>
+    </div>
+    <div class="diagram" role="img" aria-label="Capture the slides while leaving the transcript and playlist outside the capture">
+      <div class="box carry">
+        <span>Slides <b>Capture</b></span>
+        <span>Transcript <b>Presenter only</b></span>
+        <span>Playlist <b>Presenter only</b></span>
+      </div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Enable Hide presentation controls in Settings. This removes the marked rehearsal toolbar while leaving slide content and arrow-key navigation available.</p>
+      <p>In your recorder, select the slide window and make a short test clip. Confirm the recorded dimensions and that the transcript and playlist are outside the capture. PresentationMeld remembers their visibility, sizes, and positions when it reopens.</p>
+    </aside>
+  </article>
+  <article class="slide" data-presentation-slide hidden>
+    <div>
+      <p class="kicker">Create your own deck</p>
+      <h1>Give your agent a deck it can test.</h1>
+      <p>Build a local HTML file. Mark each slide, include its narration, and test with the transcript open and the presenter controls hidden.</p>
+      <p class="action"><kbd>⌘O</kbd> Open your deck &nbsp; <kbd>Home</kbd> Replay this guide</p>
+    </div>
+    <div class="diagram" role="img" aria-label="Example markup for a slide with a hidden presenter transcript">
+      <div class="box recipe">
+        <strong>In your HTML</strong>
+        <code><span>&lt;section data-presentation-slide&gt;</span><span>&nbsp; &lt;aside data-presentation-notes hidden&gt;</span><span>&nbsp;&nbsp;&nbsp; Narration for this slide.</span><span>&nbsp; &lt;/aside&gt;</span><span>&lt;/section&gt;</span></code>
+      </div>
+    </div>
+    <aside data-presentation-notes hidden>
+      <p>Give the authoring agent PresentationMeld’s AGENTS.md and the slide authoring guide. Ask it to set aria-current to true on the active slide and place the complete narration in a hidden aside within each slide.</p>
+      <p>Open your new deck with Command–O. Check the transcript, keyboard navigation, and deck layout at the intended resolution before you record.</p>
+    </aside>
+  </article>
+</main>
+<nav data-presentation-control aria-label="Guide navigation">
+  <button type="button" id="prev">Previous</button>
+  <output id="position" aria-live="polite"></output>
+  <button type="button" id="next">Next</button>
+  <button type="button" id="replay">Replay visual</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('[data-presentation-slide]')];
+  const previous = document.querySelector('#prev');
+  const next = document.querySelector('#next');
+  const counter = document.querySelector('#position');
+  let position = 0;
+  function replay() {
+    const slide = slides[position];
+    slide.classList.remove('is-animating');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!slide.hidden) slide.classList.add('is-animating');
+    }));
+  }
+  function show(index) {
+    position = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+      const active = i === position;
+      slide.hidden = !active;
+      slide.classList.toggle('active', active);
+      slide.classList.remove('is-animating');
+      if (active) slide.setAttribute('aria-current', 'true');
+      else slide.removeAttribute('aria-current');
+    });
+    previous.disabled = position === 0;
+    next.disabled = position === slides.length - 1;
+    counter.value = `${position + 1} / ${slides.length}`;
+    history.replaceState(null, '', '#slide' + (position + 1));
+    replay();
+  }
+  previous.onclick = () => show(position - 1);
+  next.onclick = () => show(position + 1);
+  document.querySelector('#replay').onclick = replay;
+  document.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing ||
+        event.target.closest('button, input, select, textarea, a, [contenteditable]')) return;
+    if (event.key === 'ArrowRight') show(position + 1);
+    else if (event.key === 'ArrowLeft') show(position - 1);
+    else if (event.key === 'Home') show(0);
+    else if (event.key === 'End') show(slides.length - 1);
+    else return;
+    event.preventDefault();
+  });
+  const requested = /^#slide(\d+)$/.exec(location.hash);
+  show(requested ? Number(requested[1]) - 1 : 0);
+</script>
+</html>

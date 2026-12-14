@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x2=".86" y2="1">
+      <stop stop-color="#26315B"/>
+      <stop offset=".56" stop-color="#151D36"/>
+      <stop offset="1" stop-color="#0D132A"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#A195FF"/>
+      <stop offset=".52" stop-color="#747CFF"/>
+      <stop offset="1" stop-color="#67CCFA"/>
+    </linearGradient>
+    <linearGradient id="rear" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#414986"/>
+      <stop offset="1" stop-color="#9FABFC"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".82" cy=".12" r=".78">
+      <stop stop-color="#6570F4" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#6570F4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="145%" height="165%">
+      <feDropShadow dx="0" dy="17" stdDeviation="19" flood-color="#070C22" flood-opacity=".62"/>
+    </filter>
+  </defs>
+  <rect x="55" y="55" width="914" height="914" rx="205" fill="#070D20" opacity=".27"/>
+  <rect x="64" y="56" width="896" height="896" rx="198" fill="url(#tile)" stroke="#4C5788" stroke-width="3"/>
+  <rect x="65" y="57" width="894" height="894" rx="197" fill="url(#glow)"/>
+  <path d="M315 342v-40c0-22 18-40 40-40h362c22 0 40 18 40 40v225c0 22-18 40-40 40h-36"
+        fill="none" stroke="url(#rear)" stroke-width="31" stroke-linecap="round"/>
+  <g filter="url(#shadow)">
+    <rect x="238" y="373" width="548" height="332" rx="55" fill="url(#front)"/>
+    <rect x="274" y="409" width="476" height="260" rx="27" fill="#151D39"/>
+    <path d="M322 566l84-82 64 58 96-92 136 116v55H322z" fill="url(#front)"/>
+    <circle cx="648" cy="486" r="22" fill="#A9DFFE"/>
+  </g>
+</svg>
