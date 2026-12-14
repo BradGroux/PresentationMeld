@@ -8,7 +8,18 @@
 
 ## Install
 
-PresentationMeld requires macOS 14 or later. See the [Homebrew tap](https://github.com/BradGroux/homebrew-presentationmeld) for the public package status. To build from source, install the Apple Command Line Tools if needed with `xcode-select --install`, then run this from the checkout.
+PresentationMeld requires macOS 14 or later. The signed and notarized build supports Apple silicon and Intel Macs. Download the ZIP from [GitHub Releases](https://github.com/BradGroux/PresentationMeld/releases/latest) or install it through the [Homebrew tap](https://github.com/BradGroux/homebrew-presentationmeld).
+
+```sh
+brew tap bradgroux/presentationmeld
+brew install --cask bradgroux/presentationmeld/presentationmeld
+```
+
+If Homebrew asks you to trust the cask, run `brew trust --cask bradgroux/presentationmeld/presentationmeld` and retry the installation.
+
+### Build from source
+
+Install the Apple Command Line Tools if needed with `xcode-select --install`, then run this from the checkout.
 
 ```sh
 ./script/build_and_run.sh
@@ -16,13 +27,7 @@ PresentationMeld requires macOS 14 or later. See the [Homebrew tap](https://gith
 
 Open `dist/PresentationMeld.app` from Finder to launch it again. Codex users can also use the project’s **Run** action.
 
-To install from a local Homebrew tap, run the commands below. The [release guide](docs/RELEASING.md) explains the archive, the local tap, and how to publish a signed public cask.
-
-```sh
-./script/package_release.sh --local
-brew tap presentationmeld/local "$PWD/dist/homebrew-presentationmeld-local"
-brew install --cask presentationmeld/local/presentationmeld
-```
+The [release guide](docs/RELEASING.md) covers local tap development, signing, and notarization.
 
 ## Get started
 
