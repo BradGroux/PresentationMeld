@@ -72,7 +72,7 @@ The [Mac App Store release plan](APP-STORE.md) covers the sandboxed store build 
 
 ## Switch to the shared tap
 
-If PresentationMeld is already installed from `bradgroux/presentationmeld`, reinstall it from the shared tap to receive future upgrades there. If prompted, trust `bradgroux/tap/presentationmeld` before retrying the reinstall.
+The original `bradgroux/presentationmeld` tap is archived at version `2026.12.16`. If you installed from that tap, reinstall from the shared tap to receive future upgrades. If prompted, trust `bradgroux/tap/presentationmeld` before retrying the reinstall. [Archived tap](https://github.com/BradGroux/homebrew-presentationmeld)
 
 ```sh
 brew tap bradgroux/tap

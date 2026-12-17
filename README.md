@@ -13,7 +13,9 @@ brew tap bradgroux/tap
 brew install --cask bradgroux/tap/presentationmeld
 ```
 
-If Homebrew asks you to trust the cask, run `brew trust --cask bradgroux/tap/presentationmeld` and retry the installation. If you installed from the original `bradgroux/presentationmeld` tap, follow the [migration steps](docs/RELEASING.md#switch-to-the-shared-tap).
+If Homebrew asks you to trust the cask, run `brew trust --cask bradgroux/tap/presentationmeld` and retry the installation.
+
+The original `bradgroux/presentationmeld` tap is archived. If you installed from it, follow the migration steps to receive updates from `bradgroux/tap`. [Switch to the shared tap](docs/RELEASING.md#switch-to-the-shared-tap)
 
 ### Build from source
 
