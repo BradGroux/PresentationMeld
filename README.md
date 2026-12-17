@@ -6,14 +6,14 @@
 
 ## Install
 
-PresentationMeld requires macOS 14 or later. The signed and notarized build supports Apple silicon and Intel Macs. Download the ZIP from [GitHub Releases](https://github.com/BradGroux/PresentationMeld/releases/latest) or install it through the [Homebrew tap](https://github.com/BradGroux/homebrew-presentationmeld).
+PresentationMeld requires macOS 14 or later. The signed and notarized build supports Apple silicon and Intel Macs. Download the ZIP or install through the shared BradGroux tap. [GitHub Releases](https://github.com/BradGroux/PresentationMeld/releases/latest) · [Homebrew tap](https://github.com/BradGroux/homebrew-tap)
 
 ```sh
-brew tap bradgroux/presentationmeld
-brew install --cask bradgroux/presentationmeld/presentationmeld
+brew tap bradgroux/tap
+brew install --cask bradgroux/tap/presentationmeld
 ```
 
-If Homebrew asks you to trust the cask, run `brew trust --cask bradgroux/presentationmeld/presentationmeld` and retry the installation.
+If Homebrew asks you to trust the cask, run `brew trust --cask bradgroux/tap/presentationmeld` and retry the installation. If you installed from the original `bradgroux/presentationmeld` tap, follow the [migration steps](docs/RELEASING.md#switch-to-the-shared-tap).
 
 ### Build from source
 

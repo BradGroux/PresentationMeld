@@ -59,13 +59,23 @@ flowchart LR
     GitHub --> Brew["Publish Homebrew cask with asset checksum"]
 ```
 
-Publish the zip and checksum from `dist/release/` under the matching tag. Copy `dist/homebrew-presentationmeld/Casks/presentationmeld.rb` into `Casks/` in the [public tap](https://github.com/BradGroux/homebrew-presentationmeld). Its URL and SHA-256 must match the published archive. Verify a fetch and installation on a supported Mac.
+Publish the zip and checksum from `dist/release/` under the matching tag. Copy the generated `dist/homebrew-presentationmeld/Casks/presentationmeld.rb` into `Casks/` in the shared BradGroux Homebrew tap. Its URL and SHA-256 must match the published archive. Verify a fetch and installation on a supported Mac. [Shared Homebrew tap](https://github.com/BradGroux/homebrew-tap)
 
 ```sh
-brew tap bradgroux/presentationmeld
-brew install --cask bradgroux/presentationmeld/presentationmeld
+brew tap bradgroux/tap
+brew install --cask bradgroux/tap/presentationmeld
 ```
 
 Compare the fetched archive hash with the cask, then launch the installed app and verify its About version. A local tap test verifies package assembly and installation. Test the signed, notarized public archive separately to verify Gatekeeper behavior.
 
 The [Mac App Store release plan](APP-STORE.md) covers the sandboxed store build and App Review.
+
+## Switch to the shared tap
+
+If PresentationMeld is already installed from `bradgroux/presentationmeld`, reinstall it from the shared tap to receive future upgrades there. If prompted, trust `bradgroux/tap/presentationmeld` before retrying the reinstall.
+
+```sh
+brew tap bradgroux/tap
+brew reinstall --cask bradgroux/tap/presentationmeld
+brew untap bradgroux/presentationmeld
+```
